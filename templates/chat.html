@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow: hidden;">
+    <div style="background: #2563eb; color: white; padding: 15px 20px;">
+        <h3 style="margin: 0;">Чат по вакансии: {{ app.vacancy.title }}</h3>
+    </div>
+    
+    <div style="padding: 20px; height: 400px; overflow-y: auto; background: #f9fafb;">
+        {% for msg in messages %}
+            {% if msg.sender_id == current_user.id %}
+                <div style="text-align: right; margin-bottom: 15px;">
+                    <div style="display: inline-block; background: #2563eb; color: white; padding: 10px 15px; border-radius: 15px 15px 0 15px; max-width: 70%; text-align: left;">
+                        {{ msg.text }}
+                    </div>
+                    <div style="font-size: 0.7rem; color: #6b7280; margin-top: 3px;">Вы</div>
+                </div>
+            {% else %}
+                <div style="text-align: left; margin-bottom: 15px;">
+                    <div style="display: inline-block; background: white; border: 1px solid #e5e7eb; color: #1f2937; padding: 10px 15px; border-radius: 15px 15px 15px 0; max-width: 70%; text-align: left;">
+                        {{ msg.text }}
+                    </div>
+                    <div style="font-size: 0.7rem; color: #6b7280; margin-top: 3px;">{{ msg.sender.full_name }}</div>
+                </div>
+            {% endif %}
+        {% else %}
+            <p style="text-align: center; color: #6b7280;">Сообщений пока нет. Напишите первым!</p>
+        {% endfor %}
+    </div>
+    
+    <div style="padding: 20px; background: white; border-top: 1px solid #e5e7eb;">
+        <form method="POST" style="display: flex; gap: 10px;">
+            {{ form.hidden_tag() }}
+            {{ form.text(style="flex: 1; padding: 10px; border: 1px solid #e5e7eb; border-radius: 4px; resize: none;", rows="1") }}
+            <button type="submit" class="btn">Отправить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

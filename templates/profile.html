@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="background: white; padding: 30px; border-radius: 8px; max-width: 600px; margin: 0 auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <h2>Профиль пользователя</h2>
+    <p><strong>Имя:</strong> {{ user.full_name }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Роль:</strong> {{ user.role }}</p>
+    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e5e7eb;">
+    
+    {% if current_user.role == 'admin' %}
+        <p><a href="{{ url_for('admin_dashboard') }}" class="btn btn-danger" style="width: 100%; display: block; margin-bottom: 10px;">Панель управления</a></p>
+    {% endif %}
+    
+    <a href="{{ url_for('logout') }}" class="btn" style="background-color: #6b7280; width: 100%; display: block;">Выйти</a>
+</div>
+{% endblock %}

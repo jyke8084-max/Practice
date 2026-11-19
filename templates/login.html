@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Вход</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <p>{{ form.email.label }}<br>{{ form.email() }}</p>
+    <p>{{ form.password.label }}<br>{{ form.password() }}</p>
+    <button type="submit" class="btn" style="width: 100%;">Войти</button>
+</form>
+<p style="text-align: center; margin-top: 15px;">
+    <a href="{{ url_for('forgot_password') }}">Забыли пароль?</a>
+</p>
+{% endblock %}

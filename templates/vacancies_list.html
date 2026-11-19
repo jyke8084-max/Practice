@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>Вакансии</h2>
+    {% if current_user.role == 'employer' %}
+        <a href="{{ url_for('create_vacancy') }}" class="btn">Создать вакансию</a>
+    {% endif %}
+</div>
+
+<div class="card-grid">
+    {% for vacancy in vacancies %}
+    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+        <h3>{{ vacancy.title }}</h3>
+        <p style="color: #6b7280; font-size: 0.9rem;">{{ vacancy.employer.full_name }}</p>
+        <p><strong>Зарплата:</strong> {{ vacancy.salary or 'Не указана' }}</p>
+        <p style="margin-bottom: 20px;">{{ vacancy.description[:100] }}...</p>
+        {% if current_user.role == 'user' %}
+            <a href="{{ url_for('apply_vacancy', vacancy_id=vacancy.id) }}" class="btn" style="width: 100%;">Откликнуться</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>Пока нет открытых вакансий.</p>
+    {% endfor %}
+</div>
+{% endblock %}

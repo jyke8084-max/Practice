@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="text-align: center; margin-top: 50px;">
+    <h1 style="font-size: 80px; color: #dc3545; margin-bottom: 10px;">403</h1>
+    <h2>Доступ запрещен</h2>
+    <p style="margin-bottom: 30px;">У вас недостаточно прав для просмотра этой страницы.</p>
+    <a href="{{ url_for('index') }}" class="btn">Вернуться на главную</a>
+</div>
+{% endblock %}

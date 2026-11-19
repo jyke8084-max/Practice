@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Создание вакансии</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <p>{{ form.title.label }}<br>{{ form.title() }}</p>
+    <p>{{ form.salary.label }}<br>{{ form.salary() }}</p>
+    <p>{{ form.description.label }}<br>{{ form.description(rows=5) }}</p>
+    <button type="submit" class="btn" style="width: 100%;">Опубликовать</button>
+</form>
+{% endblock %}

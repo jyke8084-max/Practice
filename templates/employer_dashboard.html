@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-bottom: 20px;">Мои вакансии и отклики</h2>
+
+{% for vacancy in vacancies %}
+<div style="background: white; padding: 25px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #f3f4f6;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 15px;">
+        <h3 style="margin: 0; color: #2563eb; font-size: 1.4rem;">{{ vacancy.title }}</h3>
+        <span style="background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem;">
+            Зарплата: {{ vacancy.salary or 'Не указана' }}
+        </span>
+    </div>
+    
+    <h4 style="color: #4b5563; margin-bottom: 10px;">Отклики на вакансию ({{ vacancy.applications|length }}):</h4>
+    
+    {% if vacancy.applications %}
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f9fafb; text-align: left;">
+                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Соискатель</th>
+                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Email</th>
+                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Статус</th>
+                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in vacancy.applications %}
+            <tr>
+                <td style="padding: 12px; border: 1px solid #e5e7eb;">{{ app.user.full_name }}</td>
+                <td style="padding: 12px; border: 1px solid #e5e7eb;">{{ app.user.email }}</td>
+                <td style="padding: 12px; border: 1px solid #e5e7eb;">
+                    {% if app.employer_status == 'accepted' %}
+                        <span style="background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">Принят</span>
+                    {% elif app.employer_status == 'rejected' %}
+                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">Отклонен</span>
+                    {% else %}
+                        <span style="background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">На рассмотрении</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px; border: 1px solid #e5e7eb;">
+                    <a href="{{ url_for('chat', app_id=app.id) }}" style="color: #2563eb; text-decoration: none; margin-right: 15px; font-weight: 500;">Чат</a>
+                    
+                    {% if app.employer_status == 'pending' %}
+                        <a href="{{ url_for('update_application_status', app_id=app.id, action='accept') }}" style="color: #10b981; text-decoration: none; margin-right: 15px; font-weight: 500;">Принять</a>
+                        <a href="{{ url_for('update_application_status', app_id=app.id, action='reject') }}" style="color: #dc3545; text-decoration: none; font-weight: 500;">Отклонить</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #6b7280; padding: 15px; background: #f9fafb; border-radius: 6px; border: 1px dashed #d1d5db;">На эту вакансию пока нет откликов.</p>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% if not vacancies %}
+<div style="text-align: center; padding: 40px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <h3 style="color: #4b5563;">У вас пока нет созданных вакансий</h3>
+    <p style="color: #6b7280; margin-bottom: 20px;">Создайте свою первую вакансию, чтобы начать получать отклики.</p>
+    <a href="{{ url_for('create_vacancy') }}" class="btn">Создать вакансию</a>
+</div>
+{% endif %}
+
+{% endblock %}

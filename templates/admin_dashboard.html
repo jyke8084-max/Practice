@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <h2 style="color: #dc3545;">Панель администратора</h2>
+    <p>Добро пожаловать, {{ current_user.full_name }}. Здесь вы можете управлять пользователями системы.</p>
+    
+    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e5e7eb;">
+    
+    <h3>Список пользователей</h3>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+        <thead>
+            <tr style="background-color: #f3f4f6; text-align: left;">
+                <th style="padding: 10px; border: 1px solid #e5e7eb;">ID</th>
+                <th style="padding: 10px; border: 1px solid #e5e7eb;">Имя</th>
+                <th style="padding: 10px; border: 1px solid #e5e7eb;">Email</th>
+                <th style="padding: 10px; border: 1px solid #e5e7eb;">Роль</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ user.id }}</td>
+                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ user.full_name }}</td>
+                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ user.email }}</td>
+                <td style="padding: 10px; border: 1px solid #e5e7eb;">
+                    {% if user.role == 'admin' %}
+                        <span style="background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">Админ</span>
+                    {% else %}
+                        <span style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">Пользователь</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Мои отклики</h2>
+<div class="card-grid">
+    {% for app in applications %}
+    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+        <h3 style="margin-top: 0;">{{ app.vacancy.title }}</h3>
+        <p style="color: #6b7280;">{{ app.vacancy.employer.full_name }}</p>
+        
+        <p><strong>Статус:</strong> 
+            {% if app.employer_status == 'accepted' %}
+                <span style="color: green; font-weight: bold;">Принят</span>
+            {% elif app.employer_status == 'rejected' %}
+                <span style="color: red; font-weight: bold;">Отклонен</span>
+            {% else %}
+                <span style="color: orange; font-weight: bold;">На рассмотрении</span>
+            {% endif %}
+        </p>
+        <a href="{{ url_for('chat', app_id=app.id) }}" class="btn" style="margin-top: 10px; width: 100%; display: block; box-sizing: border-box;">Чат с работодателем</a>
+    </div>
+    {% else %}
+    <p>Вы пока не откликнулись ни на одну вакансию.</p>
+    {% endfor %}
+</div>
+{% endblock %}
