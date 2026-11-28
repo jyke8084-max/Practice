@@ -1,58 +1,306 @@
+
 {% extends "base.html" %}
+
 {% block content %}
 
-<!-- Баннер -->
-<div style="text-align: center; margin: 40px 0 50px 0;">
-    <h1 class="hero-title">Найди работу по душе</h1>
-    <p style="font-size: 1.2rem; color: #6b7280; max-width: 600px; margin: 0 auto;">
-        Более 1000 актуальных вакансий от лучших компаний. Создай резюме и начни карьеру уже сегодня.
+<!-- Главный баннер -->
+<div style="text-align:center; margin:40px 0 50px 0;">
+
+    <h1 class="hero-title">
+        Найди работу по душе
+    </h1>
+
+    <p style="font-size:1.2rem; color:#6b7280; max-width:600px; margin:0 auto;">
+        Более 1000 актуальных вакансий от лучших компаний.
+        Создай резюме и начни карьеру уже сегодня.
     </p>
+
 </div>
+
 
 <!-- Блок поиска -->
 <div class="search-container">
+
     <div class="search-input-wrapper">
+
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" class="search-input" placeholder="Профессия или компания...">
+
+        <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Профессия или компания..."
+        >
+
     </div>
+
     <div class="search-divider"></div>
-    <select class="custom-select">
-        <option>Любая зарплата</option>
-        <option>От 50 000 ₽</option>
-        <option>От 100 000 ₽</option>
+
+    <select class="custom-select" id="salaryFilter">
+
+        <option value="all">Любая зарплата</option>
+        <option value="50000">От 50 000 ₽</option>
+        <option value="100000">От 100 000 ₽</option>
+
     </select>
-    <button class="btn search-btn">Найти</button>
+
+    <button type="button" class="btn search-btn" id="searchButton">
+        Найти
+    </button>
+
 </div>
 
-<!-- Заголовок -->
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-    <h2 style="margin: 0; font-size: 1.8rem; color: #111827;">Рекомендуем вам</h2>
-    <a href="{{ url_for('vacancies_list') }}" style="color: #2563eb; text-decoration: none; font-weight: 600;">Смотреть все &rarr;</a>
+
+<!-- Заголовок раздела -->
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; gap:15px;">
+
+    <h2 style="margin:0; font-size:1.8rem; color:#111827;">
+        Рекомендуем вам
+    </h2>
+
+    <a href="{{ url_for('vacancies_list') }}"
+       style="color:#2563eb; text-decoration:none; font-weight:600; white-space:nowrap;">
+
+        Смотреть все &rarr;
+
+    </a>
+
 </div>
+
 
 <!-- Сетка вакансий -->
-<div class="vacancy-grid">
+<div class="vacancy-grid" id="vacancyContainer">
+
     {% for vacancy in vacancies %}
-    <div class="vacancy-card">
-        <h3 class="vacancy-title">{{ vacancy.title }}</h3>
-        <p class="vacancy-salary">{{ vacancy.salary or 'З/п не указана' }}</p>
-        <p class="vacancy-company">
-            <i class="fa-regular fa-building" style="margin-right: 5px;"></i> {{ vacancy.employer.full_name }}
+
+    <article
+        class="vacancy-card vacancy-item"
+        data-title="{{ vacancy.title|lower }}"
+        data-company="{{ vacancy.employer.full_name|lower }}"
+        data-salary="{{ vacancy.salary or '' }}"
+        data-vacancy-url="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}"
+        tabindex="0"
+        role="link"
+        aria-label="Открыть вакансию {{ vacancy.title }}"
+        style="cursor:pointer;"
+    >
+
+        <!-- Название вакансии -->
+        <h3 class="vacancy-title">
+            {{ vacancy.title }}
+        </h3>
+
+
+        <!-- Зарплата -->
+        <p class="vacancy-salary">
+            {{ vacancy.salary or 'З/п не указана' }}
         </p>
-        <p class="vacancy-desc">{{ vacancy.description }}</p>
-        
-        {% if current_user.is_authenticated and current_user.role == 'user' %}
-            <a href="{{ url_for('apply_vacancy', vacancy_id=vacancy.id) }}" class="btn vacancy-btn">Откликнуться</a>
-        {% elif not current_user.is_authenticated %}
-            <a href="{{ url_for('login') }}" class="btn vacancy-btn">Войти для отклика</a>
-        {% endif %}
-    </div>
+
+
+        <!-- Работодатель -->
+        <p class="vacancy-company">
+
+            <i class="fa-regular fa-building"
+               style="margin-right:5px;"></i>
+
+            {{ vacancy.employer.full_name }}
+
+        </p>
+
+
+        <!-- Описание -->
+        <p class="vacancy-desc">
+            {{ vacancy.description|truncate(220, True, '...') }}
+        </p>
+
+
+        <!-- Кнопки -->
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:15px;">
+
+            <a
+                href="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}"
+                class="btn vacancy-btn"
+                onclick="event.stopPropagation();"
+            >
+
+                <i class="fa-solid fa-eye"></i>
+                Подробнее
+
+            </a>
+
+
+            {% if current_user.is_authenticated and current_user.role == 'user' %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('apply_vacancy', vacancy_id=vacancy.id) }}"
+                    style="margin:0;"
+                    onclick="event.stopPropagation();"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="btn vacancy-btn"
+                        onclick="event.stopPropagation();"
+                    >
+
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Откликнуться
+
+                    </button>
+
+                </form>
+
+            {% elif not current_user.is_authenticated %}
+
+                <a
+                    href="{{ url_for('login') }}"
+                    class="btn vacancy-btn"
+                    onclick="event.stopPropagation();"
+                >
+
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Войти для отклика
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
     {% else %}
-    <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: white; border-radius: 16px; border: 1px dashed #d1d5db;">
-        <i class="fa-regular fa-folder-open" style="font-size: 3rem; color: #d1d5db; margin-bottom: 15px;"></i>
-        <p style="color: #6b7280; font-size: 1.1rem;">Пока нет открытых вакансий. Заходите позже!</p>
+
+    <div style="grid-column:1 / -1; text-align:center; padding:60px 20px; background:white; border-radius:16px; border:1px dashed #d1d5db;">
+
+        <i class="fa-regular fa-folder-open"
+           style="font-size:3rem; color:#d1d5db; margin-bottom:15px;"></i>
+
+        <p style="color:#6b7280; font-size:1.1rem;">
+            Пока нет открытых вакансий. Заходите позже!
+        </p>
+
     </div>
+
     {% endfor %}
+
 </div>
+
+
+<!-- Поиск и фильтрация -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const cards = document.querySelectorAll(
+        '#vacancyContainer .vacancy-item'
+    );
+
+    const searchInput = document.getElementById('searchInput');
+    const salaryFilter = document.getElementById('salaryFilter');
+    const searchButton = document.getElementById('searchButton');
+
+
+    // Поиск вакансий
+    function filterVacancies() {
+
+        const searchText = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        const minimumSalary = salaryFilter.value;
+
+        cards.forEach(function (card) {
+
+            const title = card.dataset.title || '';
+            const company = card.dataset.company || '';
+
+            const salaryText = card.dataset.salary || '';
+
+            const salaryNumber = parseInt(
+                salaryText.replace(/[^\d]/g, ''),
+                10
+            ) || 0;
+
+
+            const matchesSearch =
+                title.includes(searchText) ||
+                company.includes(searchText);
+
+            const matchesSalary =
+                minimumSalary === 'all' ||
+                salaryNumber >= Number(minimumSalary);
+
+
+            card.style.display =
+                matchesSearch && matchesSalary
+                    ? ''
+                    : 'none';
+
+        });
+
+    }
+
+
+    if (searchButton) {
+        searchButton.addEventListener('click', filterVacancies);
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterVacancies);
+    }
+
+    if (salaryFilter) {
+        salaryFilter.addEventListener('change', filterVacancies);
+    }
+
+
+    // Переход на страницу вакансии
+    cards.forEach(function (card) {
+
+        const vacancyUrl = card.dataset.vacancyUrl;
+
+        if (!vacancyUrl) {
+            return;
+        }
+
+
+        card.addEventListener('click', function (event) {
+
+            // Кнопки, формы и ссылки работают отдельно
+            if (event.target.closest('a, button, form, input, select')) {
+                return;
+            }
+
+            window.location.href = vacancyUrl;
+
+        });
+
+
+        // Управление с клавиатуры
+        card.addEventListener('keydown', function (event) {
+
+            if (
+                (event.key === 'Enter' || event.key === ' ') &&
+                event.target === card
+            ) {
+
+                event.preventDefault();
+                window.location.href = vacancyUrl;
+
+            }
+
+        });
+
+    });
+
+});
+</script>
 
 {% endblock %}

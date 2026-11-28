@@ -1,25 +1,44 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Мои отклики</h2>
-<div class="card-grid">
+<h2 style="margin-bottom: 20px;">Мои отклики</h2>
+
+<div style="display: flex; flex-direction: column; gap: 15px;">
     {% for app in applications %}
-    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-        <h3 style="margin-top: 0;">{{ app.vacancy.title }}</h3>
-        <p style="color: #6b7280;">{{ app.vacancy.employer.full_name }}</p>
+    <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); display: flex; justify-content: space-between; align-items: center;">
         
-        <p><strong>Статус:</strong> 
-            {% if app.employer_status == 'accepted' %}
-                <span style="color: green; font-weight: bold;">Принят</span>
-            {% elif app.employer_status == 'rejected' %}
-                <span style="color: red; font-weight: bold;">Отклонен</span>
-            {% else %}
-                <span style="color: orange; font-weight: bold;">На рассмотрении</span>
-            {% endif %}
-        </p>
-        <a href="{{ url_for('chat', app_id=app.id) }}" class="btn" style="margin-top: 10px; width: 100%; display: block; box-sizing: border-box;">Чат с работодателем</a>
+        <!-- Левая часть с информацией -->
+        <div>
+            <h3 style="margin: 0 0 5px 0; font-size: 1.3rem; color: #111827;">{{ app.vacancy.title }}</h3>
+            <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 10px;">
+                <i class="fa-regular fa-building" style="margin-right: 5px;"></i> {{ app.vacancy.employer.full_name }}
+            </p>
+            <p style="margin: 0; font-size: 0.95rem;">
+                <strong>Статус:</strong> 
+                {% if app.employer_status == 'accepted' %}
+                    <span style="color: #10b981; font-weight: bold; background: #d1fae5; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem;">Принят</span>
+                {% elif app.employer_status == 'rejected' %}
+                    <span style="color: #dc3545; font-weight: bold; background: #fee2e2; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem;">Отклонен</span>
+                {% else %}
+                    <span style="color: #d97706; font-weight: bold; background: #fef3c7; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem;">На рассмотрении</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Правая часть с кнопкой -->
+        <div>
+            <a href="{{ url_for('chat', app_id=app.id) }}" class="btn" style="padding: 10px 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-comments"></i> Чат
+            </a>
+        </div>
+
     </div>
     {% else %}
-    <p>Вы пока не откликнулись ни на одну вакансию.</p>
+    <div style="text-align: center; padding: 50px; background: white; border-radius: 12px; border: 1px dashed #d1d5db;">
+        <i class="fa-regular fa-paper-plane" style="font-size: 3rem; color: #d1d5db; margin-bottom: 15px;"></i>
+        <h3 style="color: #4b5563; margin-bottom: 10px;">У вас пока нет откликов</h3>
+        <p style="color: #6b7280; margin-bottom: 20px;">Найдите интересную вакансию и отправьте отклик, чтобы он появился здесь.</p>
+        <a href="{{ url_for('vacancies_list') }}" class="btn">Смотреть вакансии</a>
+    </div>
     {% endfor %}
 </div>
 {% endblock %}

@@ -1,25 +1,156 @@
+
 {% extends "base.html" %}
+
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <h2>Вакансии</h2>
-    {% if current_user.role == 'employer' %}
-        <a href="{{ url_for('create_vacancy') }}" class="btn">Создать вакансию</a>
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; gap:15px; flex-wrap:wrap;">
+
+    <h2 style="margin:0; font-size:1.8rem; color:#111827;">
+        Все вакансии
+    </h2>
+
+    {% if current_user.is_authenticated and current_user.role == 'employer' %}
+        <a href="{{ url_for('create_vacancy') }}"
+           class="btn"
+           style="display:flex; align-items:center; gap:8px;">
+
+            <i class="fa-solid fa-plus"></i>
+            Создать вакансию
+
+        </a>
     {% endif %}
+
 </div>
 
-<div class="card-grid">
+
+<div class="vacancy-grid">
+
     {% for vacancy in vacancies %}
-    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-        <h3>{{ vacancy.title }}</h3>
-        <p style="color: #6b7280; font-size: 0.9rem;">{{ vacancy.employer.full_name }}</p>
-        <p><strong>Зарплата:</strong> {{ vacancy.salary or 'Не указана' }}</p>
-        <p style="margin-bottom: 20px;">{{ vacancy.description[:100] }}...</p>
-        {% if current_user.role == 'user' %}
-            <a href="{{ url_for('apply_vacancy', vacancy_id=vacancy.id) }}" class="btn" style="width: 100%;">Откликнуться</a>
-        {% endif %}
-    </div>
+
+    <article class="vacancy-card"
+             data-vacancy-url="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}"
+             tabindex="0"
+             role="link"
+             aria-label="Открыть вакансию {{ vacancy.title }}"
+             style="cursor:pointer;">
+
+        <h3 class="vacancy-title">
+            {{ vacancy.title }}
+        </h3>
+
+        <p class="vacancy-company">
+            <i class="fa-regular fa-building"
+               style="margin-right:5px;"></i>
+
+            {{ vacancy.employer.full_name }}
+        </p>
+
+        <p class="vacancy-salary">
+            {{ vacancy.salary or 'З/п не указана' }}
+        </p>
+
+        <p class="vacancy-desc">
+            {{ vacancy.description|truncate(220, True, '...') }}
+        </p>
+
+
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:15px;">
+
+            <a href="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}"
+               class="btn vacancy-btn"
+               onclick="event.stopPropagation();">
+
+                <i class="fa-solid fa-eye"></i>
+                Подробнее
+
+            </a>
+
+
+            {% if current_user.is_authenticated and current_user.role == 'user' %}
+
+                <form method="POST"
+                      action="{{ url_for('apply_vacancy', vacancy_id=vacancy.id) }}"
+                      style="margin:0;"
+                      onclick="event.stopPropagation();">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="btn vacancy-btn"
+                            onclick="event.stopPropagation();">
+
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Откликнуться
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
     {% else %}
-    <p>Пока нет открытых вакансий.</p>
+
+    <div style="grid-column:1 / -1; text-align:center; padding:60px 20px; background:white; border-radius:16px; border:1px dashed #d1d5db;">
+
+        <i class="fa-regular fa-folder-open"
+           style="font-size:3rem; color:#d1d5db; margin-bottom:15px;"></i>
+
+        <p style="color:#6b7280; font-size:1.1rem;">
+            Пока нет открытых вакансий.
+        </p>
+
+    </div>
+
     {% endfor %}
+
 </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const vacancyCards = document.querySelectorAll(
+        '.vacancy-card[data-vacancy-url]'
+    );
+
+    vacancyCards.forEach(function (card) {
+
+        const vacancyUrl = card.dataset.vacancyUrl;
+
+        // Переход по нажатию на карточку
+        card.addEventListener('click', function (event) {
+
+            // Не перехватываем нажатия на кнопки и ссылки
+            if (event.target.closest('a, button, form, input')) {
+                return;
+            }
+
+            window.location.href = vacancyUrl;
+        });
+
+
+        // Поддержка клавиатуры
+        card.addEventListener('keydown', function (event) {
+
+            if (
+                (event.key === 'Enter' || event.key === ' ') &&
+                event.target === card
+            ) {
+                event.preventDefault();
+                window.location.href = vacancyUrl;
+            }
+
+        });
+
+    });
+
+});
+</script>
+
 {% endblock %}

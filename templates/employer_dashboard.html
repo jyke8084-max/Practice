@@ -1,66 +1,287 @@
+
 {% extends "base.html" %}
+
 {% block content %}
-<h2 style="margin-bottom: 20px;">Мои вакансии и отклики</h2>
 
-{% for vacancy in vacancies %}
-<div style="background: white; padding: 25px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #f3f4f6;">
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 15px;">
-        <h3 style="margin: 0; color: #2563eb; font-size: 1.4rem;">{{ vacancy.title }}</h3>
-        <span style="background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem;">
-            Зарплата: {{ vacancy.salary or 'Не указана' }}
-        </span>
+<div style="max-width:1200px; margin:30px auto;">
+
+    <!-- Заголовок -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:30px;">
+
+        <div>
+            <h2 style="margin:0 0 8px; color:#111827;">
+                Мои вакансии и отклики
+            </h2>
+
+            <p style="margin:0; color:#6b7280;">
+                Управляйте вакансиями и рассматривайте кандидатов.
+            </p>
+        </div>
+
+        <a href="{{ url_for('create_vacancy') }}" class="btn">
+            <i class="fa-solid fa-plus"></i>
+            Создать вакансию
+        </a>
+
     </div>
-    
-    <h4 style="color: #4b5563; margin-bottom: 10px;">Отклики на вакансию ({{ vacancy.applications|length }}):</h4>
-    
-    {% if vacancy.applications %}
-    <table style="width: 100%; border-collapse: collapse;">
-        <thead>
-            <tr style="background-color: #f9fafb; text-align: left;">
-                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Соискатель</th>
-                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Email</th>
-                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Статус</th>
-                <th style="padding: 12px; border: 1px solid #e5e7eb; color: #374151;">Действия</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for app in vacancy.applications %}
-            <tr>
-                <td style="padding: 12px; border: 1px solid #e5e7eb;">{{ app.user.full_name }}</td>
-                <td style="padding: 12px; border: 1px solid #e5e7eb;">{{ app.user.email }}</td>
-                <td style="padding: 12px; border: 1px solid #e5e7eb;">
-                    {% if app.employer_status == 'accepted' %}
-                        <span style="background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">Принят</span>
-                    {% elif app.employer_status == 'rejected' %}
-                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">Отклонен</span>
-                    {% else %}
-                        <span style="background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">На рассмотрении</span>
-                    {% endif %}
-                </td>
-                <td style="padding: 12px; border: 1px solid #e5e7eb;">
-                    <a href="{{ url_for('chat', app_id=app.id) }}" style="color: #2563eb; text-decoration: none; margin-right: 15px; font-weight: 500;">Чат</a>
-                    
-                    {% if app.employer_status == 'pending' %}
-                        <a href="{{ url_for('update_application_status', app_id=app.id, action='accept') }}" style="color: #10b981; text-decoration: none; margin-right: 15px; font-weight: 500;">Принять</a>
-                        <a href="{{ url_for('update_application_status', app_id=app.id, action='reject') }}" style="color: #dc3545; text-decoration: none; font-weight: 500;">Отклонить</a>
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p style="color: #6b7280; padding: 15px; background: #f9fafb; border-radius: 6px; border: 1px dashed #d1d5db;">На эту вакансию пока нет откликов.</p>
-    {% endif %}
-</div>
-{% endfor %}
 
-{% if not vacancies %}
-<div style="text-align: center; padding: 40px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-    <h3 style="color: #4b5563;">У вас пока нет созданных вакансий</h3>
-    <p style="color: #6b7280; margin-bottom: 20px;">Создайте свою первую вакансию, чтобы начать получать отклики.</p>
-    <a href="{{ url_for('create_vacancy') }}" class="btn">Создать вакансию</a>
+
+    <!-- Список вакансий -->
+    {% for vacancy in vacancies %}
+
+    <div style="background:white; padding:25px; border-radius:14px; margin-bottom:30px; box-shadow:0 3px 12px rgba(0,0,0,0.05); border:1px solid #e5e7eb;">
+
+        <!-- Заголовок вакансии -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:15px; flex-wrap:wrap; border-bottom:1px solid #e5e7eb; padding-bottom:18px; margin-bottom:20px;">
+
+            <div style="flex:1;">
+
+                <h3 style="margin:0 0 10px; color:#2563eb; font-size:1.4rem;">
+                    {{ vacancy.title }}
+                </h3>
+
+                <div style="color:#6b7280; font-size:14px;">
+                    <i class="fa-solid fa-wallet"></i>
+                    Зарплата: {{ vacancy.salary or 'Не указана' }}
+                </div>
+
+            </div>
+
+
+            <!-- Статус вакансии -->
+            {% if vacancy.status == 'open' %}
+
+                <span style="background:#dcfce7; color:#166534; padding:7px 13px; border-radius:20px; font-size:13px; font-weight:600;">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Активна
+                </span>
+
+            {% else %}
+
+                <span style="background:#fee2e2; color:#991b1b; padding:7px 13px; border-radius:20px; font-size:13px; font-weight:600;">
+                    <i class="fa-solid fa-lock"></i>
+                    Закрыта
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Действия с вакансией -->
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;">
+
+            <a href="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}"
+               class="btn"
+               style="text-decoration:none;">
+
+                <i class="fa-solid fa-eye"></i>
+                Посмотреть
+
+            </a>
+
+
+            <form method="POST"
+                  action="{{ url_for('delete_vacancy', vacancy_id=vacancy.id) }}"
+                  style="margin:0;"
+                  onsubmit="return confirm('Вы действительно хотите удалить вакансию «{{ vacancy.title|e }}»? Все связанные отклики и сообщения также будут удалены.');">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="btn"
+                        style="background:#dc2626; border-color:#dc2626; color:white;">
+
+                    <i class="fa-solid fa-trash"></i>
+                    Удалить вакансию
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Отклики -->
+        <h4 style="color:#374151; margin-bottom:15px;">
+
+            <i class="fa-solid fa-users"></i>
+
+            Отклики на вакансию
+            ({{ vacancy.applications|length }})
+
+        </h4>
+
+
+        {% if vacancy.applications %}
+
+        <div style="overflow-x:auto;">
+
+            <table style="width:100%; border-collapse:collapse; min-width:650px;">
+
+                <thead>
+                    <tr style="background:#f9fafb; text-align:left;">
+
+                        <th style="padding:13px; border:1px solid #e5e7eb; color:#374151;">
+                            Соискатель
+                        </th>
+
+                        <th style="padding:13px; border:1px solid #e5e7eb; color:#374151;">
+                            Email
+                        </th>
+
+                        <th style="padding:13px; border:1px solid #e5e7eb; color:#374151;">
+                            Статус
+                        </th>
+
+                        <th style="padding:13px; border:1px solid #e5e7eb; color:#374151;">
+                            Действия
+                        </th>
+
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for app in vacancy.applications %}
+
+                    <tr>
+
+                        <td style="padding:13px; border:1px solid #e5e7eb;">
+                            {{ app.user.full_name }}
+                        </td>
+
+
+                        <td style="padding:13px; border:1px solid #e5e7eb;">
+                            {{ app.user.email }}
+                        </td>
+
+
+                        <td style="padding:13px; border:1px solid #e5e7eb;">
+
+                            {% if app.employer_status == 'accepted' %}
+
+                                <span style="background:#d1fae5; color:#065f46; padding:5px 10px; border-radius:6px; font-size:13px; font-weight:600;">
+                                    Принят
+                                </span>
+
+                            {% elif app.employer_status == 'rejected' %}
+
+                                <span style="background:#fee2e2; color:#991b1b; padding:5px 10px; border-radius:6px; font-size:13px; font-weight:600;">
+                                    Отклонён
+                                </span>
+
+                            {% else %}
+
+                                <span style="background:#fef3c7; color:#92400e; padding:5px 10px; border-radius:6px; font-size:13px; font-weight:600;">
+                                    На рассмотрении
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td style="padding:13px; border:1px solid #e5e7eb;">
+
+                            <a href="{{ url_for('chat', app_id=app.id) }}"
+                               style="color:#2563eb; text-decoration:none; font-weight:600; margin-right:10px;">
+
+                                <i class="fa-solid fa-comments"></i>
+                                Чат
+
+                            </a>
+
+
+                            {% if app.employer_status == 'pending' %}
+
+                                <form method="POST"
+                                      action="{{ url_for('update_application_status', app_id=app.id, action='accept') }}"
+                                      style="display:inline;">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit">
+                                        Принять
+                                    </button>
+
+                                </form>
+
+
+                                <form method="POST"
+                                      action="{{ url_for('update_application_status', app_id=app.id, action='reject') }}"
+                                      style="display:inline;">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit">
+                                        Отклонить
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div style="color:#6b7280; padding:18px; background:#f9fafb; border-radius:8px; border:1px dashed #d1d5db;">
+
+                <i class="fa-regular fa-folder-open"></i>
+
+                На эту вакансию пока нет откликов.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <!-- Если вакансий нет -->
+    <div style="text-align:center; padding:55px 25px; background:white; border-radius:14px; border:1px dashed #d1d5db;">
+
+        <i class="fa-solid fa-briefcase"
+           style="font-size:3rem; color:#d1d5db; margin-bottom:18px;"></i>
+
+        <h3 style="color:#374151; margin-bottom:10px;">
+            У вас пока нет созданных вакансий
+        </h3>
+
+        <p style="color:#6b7280; margin-bottom:22px;">
+            Создайте первую вакансию, чтобы начать получать отклики.
+        </p>
+
+        <a href="{{ url_for('create_vacancy') }}" class="btn">
+
+            <i class="fa-solid fa-plus"></i>
+            Создать первую вакансию
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
 </div>
-{% endif %}
 
 {% endblock %}

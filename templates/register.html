@@ -47,14 +47,5 @@
     
     <button type="submit" class="btn" style="width: 100%;">Зарегистрироваться</button>
 </form>
-<script>
-document.getElementById('reg-form').addEventListener('submit', function(e) {
-    const p1 = document.querySelector('#password').value;
-    const p2 = document.querySelector('#confirm').value;
-    if (p1 !== p2) {
-        e.preventDefault();
-        alert('Пароли не совпадают');
-    }
-});
-</script>
+
 {% endblock %}

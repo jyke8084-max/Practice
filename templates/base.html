@@ -4,14 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JobTracker</title>
-    <!-- Подключаем современные иконки -->
+    <!-- Подключаем иконки -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Подключаем стили -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <!-- Семантическая шапка -->
     <header>
         <div class="container nav-bar">
-            <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none; color: #2563eb; font-size: 1.5rem; font-weight: 800;">
+            <a href="{{ url_for('index') }}" class="logo">
                 <i class="fa-solid fa-briefcase"></i> JobTracker
             </a>
             <nav>
@@ -20,8 +22,9 @@
                     {% if current_user.role == 'user' %}
                         <a href="{{ url_for('my_applications') }}">Мои отклики</a>
                     {% elif current_user.role == 'employer' %}
-                        <a href="{{ url_for('employer_dashboard') }}">Мои отклики</a>
+                        <a href="{{ url_for('employer_dashboard') }}">Мои вакансии</a>
                     {% endif %}
+                    <a href="{{ url_for('agent') }}" style="color: #2563eb; font-weight: bold;"><i class="fa-solid fa-robot"></i> ИИ-Ассистент</a>
                     <a href="{{ url_for('profile') }}">Профиль</a>
                     <a href="{{ url_for('logout') }}">Выйти</a>
                 {% else %}
@@ -32,7 +35,9 @@
         </div>
     </header>
 
+    <!-- Основной контент -->
     <main class="container">
+        <!-- Вывод flash-сообщений -->
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             <ul class="messages">
@@ -46,8 +51,12 @@
         {% block content %}{% endblock %}
     </main>
 
+    <!-- ОДИН ПОДВАЛ -->
     <footer style="text-align: center; padding: 30px; color: #9ca3af; font-size: 0.9rem; background: white; margin-top: 60px; border-top: 1px solid #e5e7eb;">
         <p>&copy; 2026 JobTracker. Учебный проект.</p>
     </footer>
+
+    <!-- ПОДКЛЮЧЕНИЕ JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

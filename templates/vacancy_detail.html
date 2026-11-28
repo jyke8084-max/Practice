@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="vacancy-detail-page" style="max-width:900px; margin:35px auto 50px;">
+
+    <!-- Возврат к списку -->
+    <a href="{{ url_for('vacancies_list') }}"
+       style="display:inline-flex; align-items:center; gap:9px; margin-bottom:25px; color:#2563eb; text-decoration:none; font-weight:600;">
+
+        <i class="fa-solid fa-arrow-left"></i>
+        Вернуться к вакансиям
+
+    </a>
+
+
+    <!-- Основная карточка -->
+    <div class="vacancy-card" style="padding:35px; cursor:default;">
+
+        <!-- Заголовок и статус -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap;">
+
+            <div style="flex:1; min-width:220px;">
+
+                <h1 style="font-size:2rem; line-height:1.3; color:#111827; margin:0 0 18px;">
+                    {{ vacancy.title }}
+                </h1>
+
+                <p class="vacancy-company" style="font-size:1rem; margin:0;">
+
+                    <i class="fa-regular fa-building"
+                       style="margin-right:7px;"></i>
+
+                    {{ vacancy.employer.full_name }}
+
+                </p>
+
+            </div>
+
+
+            {% if vacancy.status == 'open' %}
+
+                <span style="display:inline-flex; align-items:center; gap:7px; background:#dcfce7; color:#166534; padding:9px 15px; border-radius:30px; font-size:14px; font-weight:600; white-space:nowrap;">
+
+                    <i class="fa-solid fa-circle-check"></i>
+                    Вакансия открыта
+
+                </span>
+
+            {% else %}
+
+                <span style="display:inline-flex; align-items:center; gap:7px; background:#fee2e2; color:#991b1b; padding:9px 15px; border-radius:30px; font-size:14px; font-weight:600; white-space:nowrap;">
+
+                    <i class="fa-solid fa-lock"></i>
+                    Вакансия закрыта
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Информация о зарплате -->
+        <div style="margin:30px 0; padding:22px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:14px;">
+
+            <div style="display:flex; align-items:center; gap:12px;">
+
+                <div style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:#dbeafe; color:#2563eb; border-radius:12px; font-size:19px;">
+
+                    <i class="fa-solid fa-wallet"></i>
+
+                </div>
+
+                <div>
+
+                    <div style="font-size:13px; color:#6b7280; margin-bottom:4px;">
+                        Заработная плата
+                    </div>
+
+                    <div style="font-size:1.4rem; font-weight:700; color:#111827;">
+                        {{ vacancy.salary or 'По договорённости' }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Описание -->
+        <section style="margin-bottom:30px;">
+
+            <h2 style="font-size:1.25rem; color:#111827; margin-bottom:15px;">
+
+                <i class="fa-solid fa-align-left"
+                   style="color:#2563eb; margin-right:8px;"></i>
+
+                Описание вакансии
+
+            </h2>
+
+            <div style="color:#4b5563; font-size:1rem; line-height:1.85; white-space:pre-line; overflow-wrap:anywhere;">
+
+                {{ vacancy.description }}
+
+            </div>
+
+        </section>
+
+
+        <!-- Дата публикации -->
+        <div style="display:flex; align-items:center; gap:8px; color:#9ca3af; font-size:14px; padding-top:20px; border-top:1px solid #e5e7eb;">
+
+            <i class="fa-regular fa-calendar"></i>
+
+            Опубликовано:
+
+            {% if vacancy.created_at %}
+                {{ vacancy.created_at.strftime('%d.%m.%Y') }}
+            {% else %}
+                дата не указана
+            {% endif %}
+
+        </div>
+
+
+        <!-- Действия -->
+        <div style="margin-top:28px;">
+
+            {% if vacancy.status == 'open' %}
+
+                {% if current_user.is_authenticated and current_user.role == 'user' %}
+
+                    {% if already_applied %}
+
+                        <button type="button"
+                                class="btn"
+                                disabled
+                                style="opacity:.7; cursor:not-allowed;">
+
+                            <i class="fa-solid fa-check"></i>
+                            Вы уже откликнулись
+
+                        </button>
+
+                        <p style="margin-top:12px; color:#6b7280; font-size:14px;">
+                            Ваш отклик уже отправлен работодателю.
+                        </p>
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{{ url_for('apply_vacancy', vacancy_id=vacancy.id) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit" class="btn">
+
+                                <i class="fa-solid fa-paper-plane"></i>
+                                Откликнуться на вакансию
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+
+                {% elif not current_user.is_authenticated %}
+
+                    <a href="{{ url_for('login') }}"
+                       class="btn">
+
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Войти, чтобы откликнуться
+
+                    </a>
+
+
+                {% elif current_user.role == 'employer' %}
+
+                    <p style="color:#6b7280; font-size:14px;">
+
+                        <i class="fa-solid fa-circle-info"></i>
+
+                        Откликаться на вакансии могут пользователи с ролью соискателя.
+
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <p style="color:#dc2626; font-weight:600;">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                    Приём откликов на эту вакансию завершён.
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

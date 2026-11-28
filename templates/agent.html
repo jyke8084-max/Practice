@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden;">
+    <div style="background: #2563eb; color: white; padding: 20px;">
+        <h2 style="margin: 0;"><i class="fa-solid fa-robot"></i> ИИ-Ассистент</h2>
+        <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 0.9rem;">Задайте любой вопрос о поиске работы или составлении резюме.</p>
+    </div>
+    
+    <div style="padding: 20px; height: 400px; overflow-y: auto; background: #f9fafb;">
+        {% for msg in history %}
+            {% if msg.role == 'user' %}
+                <div style="text-align: right; margin-bottom: 15px;">
+                    <div style="display: inline-block; background: #2563eb; color: white; padding: 10px 15px; border-radius: 15px 15px 0 15px; max-width: 80%; text-align: left;">
+                        {{ msg.content }}
+                    </div>
+                </div>
+            {% else %}
+                <div style="text-align: left; margin-bottom: 15px;">
+                    <div style="display: inline-block; background: white; border: 1px solid #e5e7eb; color: #1f2937; padding: 10px 15px; border-radius: 15px 15px 15px 0; max-width: 80%; text-align: left;">
+                        {{ msg.content }}
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <p style="text-align: center; color: #6b7280; margin-top: 50px;">История пуста. Напишите первое сообщение!</p>
+        {% endfor %}
+    </div>
+    
+    <div style="padding: 20px; background: white; border-top: 1px solid #e5e7eb;">
+        <form method="POST" style="display: flex; gap: 10px; max-width: 100%;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="message" placeholder="Напишите сообщение..." required style="flex: 1; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px;">
+            <button type="submit" class="btn"><i class="fa-solid fa-paper-plane"></i> Отправить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

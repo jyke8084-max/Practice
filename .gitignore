@@ -1,4 +1,9 @@
-venv/
-__pycache__/
+# secrets and local environments
 .env
+venv/
+.venv/
+__pycache__/
 *.pyc
+*.pyo
+*.log
+.DS_Store

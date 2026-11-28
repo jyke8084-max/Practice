@@ -11,6 +11,6 @@
         <p><a href="{{ url_for('admin_dashboard') }}" class="btn btn-danger" style="width: 100%; display: block; margin-bottom: 10px;">Панель управления</a></p>
     {% endif %}
     
-    <a href="{{ url_for('logout') }}" class="btn" style="background-color: #6b7280; width: 100%; display: block;">Выйти</a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn" style="background-color: #6b7280; width: 100%; display: block;">Выйти</button></form>
 </div>
 {% endblock %}
